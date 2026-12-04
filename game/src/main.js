@@ -30,7 +30,7 @@ const actions = {
   submit() {
     const before = state.screen;
     const result = submit(state);
-    if (result === 'accepted') sound.accept();
+    if (result === 'accepted') sound.accept(state.streak);
     else if (result === 'not-a-word' || result === 'wrong-shape') sound.reject();
     if (before === 'play' && state.screen === 'end') sound.fanfare();
   },

@@ -6,17 +6,23 @@
 // further; then a fresh seed sprouts and the clock keeps running.
 
 import {
-  HINT_COST,
+  DEEP_SEED_AT,
+  DEEP_SEED_CHANCE,
   HINT_SECONDS,
   LETTER_BONUS,
+  LETTER_HINT_COST,
+  LETTER_HINT_SECONDS,
   ROUND_SECONDS,
   STREAK_BONUS,
   STREAK_BONUS_AT,
+  STREAK_SURGE_AT,
+  STREAK_SURGE_SECONDS,
   TIME_CAP,
   TIME_PER_WORD,
+  WORD_HINT_COST,
   WRONG_TIME_COST,
 } from './config.js';
-import { SEED_WORDS, addedLetterIndex, childrenOf, growsFrom, isWord } from './words.js';
+import { DEEP_SEED_WORDS, SEED_WORDS, addedLetterIndex, childrenOf, growsFrom, isWord } from './words.js';
 
 export function createGame(rng) {
   return {
@@ -33,7 +39,7 @@ export function createGame(rng) {
     wordsGrown: 0,
     longest: '',
     message: null, // { text, kind: 'good' | 'bad' | 'info', ttl }
-    hint: null, // { word, ttl }
+    hint: null, // { word, ttl, level: 'letter' | 'word' }
     shakeT: 0,
     pendingSprout: 0, // seconds until a dead-end vine is replaced
     lastGain: 0,
@@ -62,11 +68,16 @@ export function startRound(state) {
   say(state, 'Grow the seed: add ONE letter to make a new word', 'info', 3.2);
 }
 
-/** Put a new seed word at the root of a fresh vine. */
+/** Put a new seed word at the root of a fresh vine. Late in a round the
+ * garden digs deeper: once enough words have grown, the seed may be one of
+ * the longer deep seeds, whose chains run longer and pay more per word. */
 export function sprout(state) {
-  let seed = state.rng.pick(SEED_WORDS);
+  const pool = state.wordsGrown >= DEEP_SEED_AT && state.rng.next() < DEEP_SEED_CHANCE
+    ? DEEP_SEED_WORDS
+    : SEED_WORDS;
+  let seed = state.rng.pick(pool);
   for (let tries = 0; tries < 8 && (seed === state.current || childrenOf(seed).length === 0); tries++) {
-    seed = state.rng.pick(SEED_WORDS);
+    seed = state.rng.pick(pool);
   }
   state.current = seed;
   state.chain = [seed];
@@ -108,7 +119,8 @@ export function submit(state) {
   state.lastGain = gain;
   state.streak += 1;
   state.bestStreak = Math.max(state.bestStreak, state.streak);
-  state.timeLeft = Math.min(TIME_CAP, state.timeLeft + TIME_PER_WORD);
+  const surging = state.streak >= STREAK_SURGE_AT;
+  state.timeLeft = Math.min(TIME_CAP, state.timeLeft + TIME_PER_WORD + (surging ? STREAK_SURGE_SECONDS : 0));
   state.current = word;
   state.chain.push(word);
   state.buffer = '';
@@ -118,6 +130,8 @@ export function submit(state) {
   if (childrenOf(word).length === 0) {
     say(state, `${word.toUpperCase()} is a dead end — a new seed sprouts!`, 'info', 1.6);
     state.pendingSprout = 1.5;
+  } else if (surging) {
+    say(state, `+${gain} · streak surge +1s`, 'good', 1.1);
   } else {
     say(state, `+${gain}`, 'good', 1.1);
   }
@@ -131,13 +145,24 @@ function reject(state, why) {
   say(state, why, 'bad', 2.4);
 }
 
-/** Reveal one word the current word can grow into, for a points cost. */
+/**
+ * Hints come in two strengths. The first press buys the cheap half of the
+ * answer — the one letter a real growth adds, but not where it goes — and
+ * pressing again while it is on screen upgrades it to the whole word.
+ * Together they cost exactly what the old single hint cost.
+ */
 export function useHint(state) {
   if (state.screen !== 'play' || state.pendingSprout > 0) return false;
+  if (state.hint && state.hint.level === 'word') return false;
+  if (state.hint && state.hint.level === 'letter') {
+    state.score = Math.max(0, state.score - WORD_HINT_COST);
+    state.hint = { word: state.hint.word, ttl: HINT_SECONDS, level: 'word' };
+    return true;
+  }
   const kids = childrenOf(state.current);
   if (kids.length === 0) return false;
-  state.score = Math.max(0, state.score - HINT_COST);
-  state.hint = { word: state.rng.pick(kids), ttl: HINT_SECONDS };
+  state.score = Math.max(0, state.score - LETTER_HINT_COST);
+  state.hint = { word: state.rng.pick(kids), ttl: LETTER_HINT_SECONDS, level: 'letter' };
   return true;
 }
 

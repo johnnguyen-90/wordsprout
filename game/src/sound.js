@@ -40,9 +40,13 @@ export const sound = {
   key() {
     blip(660, 0, 0.05, 'triangle', 0.05);
   },
-  accept() {
-    blip(523.25, 0, 0.12, 'sine', 0.12);
-    blip(783.99, 0.07, 0.16, 'sine', 0.12);
+  accept(streak = 0) {
+    // The chime climbs as a streak builds: a semitone at x3, two at x5,
+    // four at x8 — a run sounds hotter the longer it survives.
+    const steps = streak >= 8 ? 4 : streak >= 5 ? 2 : streak >= 3 ? 1 : 0;
+    const lift = 2 ** (steps / 12);
+    blip(523.25 * lift, 0, 0.12, 'sine', 0.12);
+    blip(783.99 * lift, 0.07, 0.16, 'sine', 0.12);
   },
   reject() {
     blip(160, 0, 0.16, 'sawtooth', 0.07);

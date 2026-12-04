@@ -115,6 +115,18 @@ export const SEED_WORDS = [
   'can', 'pan', 'tan', 'ran', 'ban', 'sad', 'lad', 'tag', 'sag',
 ];
 
+/**
+ * The 4-letter deep seeds (v2): once a round is under way, a vine may start
+ * from one of these instead. Each was measured against the list below —
+ * at least three children and a longest chain of at least three more
+ * growths — and several (case, sing, tons, puts, outs, sins) root subtrees
+ * no 3-letter seed can reach, so a deep vine explores new ground.
+ */
+export const DEEP_SEED_WORDS = [
+  'case', 'cast', 'cats', 'pots', 'spot', 'teak',
+  'pins', 'sing', 'sins', 'tons', 'puts', 'outs',
+];
+
 /** True when `word` is in the garden list (any case). */
 export function isWord(word) {
   return WORD_SET.has(word.toLowerCase());
@@ -344,5 +356,49 @@ const EXTRA_FIVES = [
     'untos upons urges useds users',
 ];
 for (const chunk of EXTRA_FIVES) {
+  for (const word of chunk.split(' ')) if (word !== '') WORD_SET.add(word);
+}
+
+// ---------------------------------------------------------------------------
+// V2 additions. An audit of the list above against everyday English found
+// common words that grow from a listed word but were not themselves listed
+// — each one an unfair rejection when a player typed it, and a chain that
+// stopped a word early. Every word below was checked to grow from a word
+// already in the garden (beach from each, black from lack, castle from
+// caste, your from our...), so adding them only ever opens chains up.
+// ---------------------------------------------------------------------------
+const V2_WORDS = [
+  'arise around baker batch beach beacon bean belief beta black',
+  'blame blank blast blend bless blind blink block bloom blow',
+  'board boost bound brain brand brave bread breast bride bring',
+  'broad brook broom brow brush career carpet castle choose coast',
+  'could cover crack crash crate cream crowd crown crude crush',
+  'curve danger defeat design device devil dirty ditch dozen draft',
+  'drain drama dream drill drink drive email estate event every',
+  'factor fall fever first flame flash fleet float flood flour',
+  'flush force forest found frame front genre ghost glove grace',
+  'grain grant grape grasp grave ground grove guest hate heart',
+  'hello honest honey horse ideal kill later loose male mall',
+  'many mark mask mate math merge metal model modest month',
+  'moral motor mouse mouth movie narrow never noise paint panel',
+  'party pasta path peace peach phone pike pilot pitch place',
+  'plain plane plant plate please pound praise prince pursue quiet',
+  'quite range rank rapid reach ready realm rebel riot robot',
+  'sample scale scared scope score seize series seven shade shake',
+  'shock shoot shout skill slave slight slope smell smile solar',
+  'space spare stable table threat treaty valley vast view wage',
+  'wait wall want warm warn wash wear week west what',
+  'wheat wheel when where whole whom whose will wind wine',
+  'wing with wood work wrap yeah year your zone',
+  // Second audit pass: words that only became growable once the words
+  // above joined (planet from plant, boards from board, women from omen).
+  'planet plants blacks boards brands dreams drinks emails events factors',
+  'forests ghosts gloves grains grants grapes hearts horses models months',
+  'motors movies panels phones pilots places planes plates princes ranges',
+  'robots samples scales scores shades shocks skills slaves slopes smiles',
+  'spaces tables threats valleys views wages walls wheels works years',
+  'bars heroes stories thoughts weeks women cities copies clothes driver orange',
+];
+for (const chunk of V2_WORDS) {
   for (const word of chunk.split(' ')) if (word !== '') WORD_SET.add(word);
 }

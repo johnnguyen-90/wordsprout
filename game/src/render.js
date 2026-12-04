@@ -114,8 +114,8 @@ function drawStart(ctx, state) {
 
   text(ctx, 'Add exactly ONE letter — anywhere — to grow a new word.', STAGE_W / 2, 348, 25, INK.cream, 'center', 400);
   text(ctx, 'Every grown word scores points and adds +2 seconds. A wrong word costs 2 seconds.', STAGE_W / 2, 388, 25, INK.cream, 'center', 400);
-  text(ctx, 'Awkward added letters (J Q X Z K V W Y) pay bonuses. Streaks pay more.', STAGE_W / 2, 428, 25, INK.cream, 'center', 400);
-  text(ctx, 'When a word cannot grow any further, a fresh seed sprouts. You have 90 seconds.', STAGE_W / 2, 468, 25, INK.cream, 'center', 400);
+  text(ctx, 'Awkward added letters (J Q X Z K V W Y) pay bonuses. Streaks pay more — at x5 they add +1s a word.', STAGE_W / 2, 428, 25, INK.cream, 'center', 400);
+  text(ctx, 'Stuck? A hint sells the letter to add for 8 points, the whole word for 12 more. You have 90 seconds.', STAGE_W / 2, 468, 25, INK.cream, 'center', 400);
 
   button(ctx, BTN.start, 'START GROWING');
   text(ctx, 'Type on your keyboard or tap the letter keys', STAGE_W / 2, 636, 21, INK.dim, 'center', 400);
@@ -183,7 +183,13 @@ function drawPlay(ctx, state, now) {
   if (state.hint) {
     const idx = addedLetterIndex(state.current, state.hint.word);
     text(ctx, 'hint', 330, 356, 20, INK.gold, 'right', 400);
-    tiles(ctx, state.hint.word, STAGE_W / 2, 356, 40, { hot: idx, dim: true });
+    if (state.hint.level === 'letter') {
+      // The cheap hint: the letter a growth adds, never where it goes.
+      const letter = idx >= 0 ? state.hint.word[idx].toUpperCase() : '?';
+      text(ctx, `one growth adds the letter ${letter}`, STAGE_W / 2, 356, 25, INK.gold, 'center', 400);
+    } else {
+      tiles(ctx, state.hint.word, STAGE_W / 2, 356, 40, { hot: idx, dim: true });
+    }
   }
 
   if (state.message) {
@@ -192,7 +198,10 @@ function drawPlay(ctx, state, now) {
     text(ctx, m.text, STAGE_W / 2, 420, m.kind === 'good' ? 40 : 26, color);
   }
 
-  button(ctx, BTN.hint, 'HINT -20', INK.key);
+  const hintLabel = state.hint
+    ? state.hint.level === 'letter' ? 'WORD -12' : 'HINT'
+    : 'LETTER -8';
+  button(ctx, BTN.hint, hintLabel, INK.key);
   drawKeyboard(ctx, state);
 }
 

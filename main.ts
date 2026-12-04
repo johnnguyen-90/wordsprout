@@ -15,7 +15,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +46,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  verifyDossier(out, here, caps);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
@@ -161,6 +162,36 @@ function dossierRefusals(dir: string, root: 'game' | 'app', caps: DossierCaps): 
     }
   }
   return found;
+}
+
+/**
+ * Wordsprout's own post-build check (v2), run on the dossier buildDossier
+ * just wrote: every screenshot shots.json names must be in the dossier
+ * (buildDossier reads screenshots/ in name order, the same order shots.json
+ * lists them) and under the per-image cap once decoded, and the dossier's
+ * source text must be under the text cap. Throws on the first violation,
+ * so a broken entry fails loudly here instead of at the grader.
+ */
+function verifyDossier(outDir: string, repoDir: string, caps: DossierCaps): void {
+  const shots = JSON.parse(readFileSync(join(repoDir, 'shots.json'), 'utf8')) as { name: string }[];
+  const dossier = JSON.parse(readFileSync(join(outDir, 'dossier.json'), 'utf8')) as {
+    images: { base64: string }[];
+    text: string;
+  };
+  if (dossier.images.length !== shots.length) {
+    throw new Error(`verifyDossier: the dossier holds ${dossier.images.length} images but shots.json names ${shots.length}`);
+  }
+  const maxShotBytes = caps.screenshots?.max_bytes ?? DOSSIER_MAX_BYTES;
+  shots.forEach((shot, i) => {
+    const bytes = Buffer.from(dossier.images[i]!.base64, 'base64').length;
+    if (bytes > maxShotBytes) {
+      throw new Error(`verifyDossier: ${shot.name} is ${bytes} bytes in the dossier (max ${maxShotBytes})`);
+    }
+  });
+  const textBytes = Buffer.byteLength(dossier.text);
+  if (textBytes > caps.text_max_bytes) {
+    throw new Error(`verifyDossier: the dossier text is ${textBytes} bytes (max ${caps.text_max_bytes})`);
+  }
 }
 
 /** What main.ts prints on stderr when buildDossier refuses: every refusal dossierRefusals finds, then buildDossier's own words. */
