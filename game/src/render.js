@@ -113,8 +113,8 @@ function drawStart(ctx, state) {
   });
 
   text(ctx, 'Add exactly ONE letter — anywhere — to grow a new word.', STAGE_W / 2, 348, 25, INK.cream, 'center', 400);
-  text(ctx, 'Every grown word scores points and adds +2 seconds. A wrong word costs 2 seconds.', STAGE_W / 2, 388, 25, INK.cream, 'center', 400);
-  text(ctx, 'Awkward added letters (J Q X Z K V W Y) pay bonuses. Streaks pay more — at x5 they add +1s a word.', STAGE_W / 2, 428, 25, INK.cream, 'center', 400);
+  text(ctx, 'Every grown word scores points and buys time back. A wrong word costs 1 second and your streak.', STAGE_W / 2, 388, 25, INK.cream, 'center', 400);
+  text(ctx, 'Awkward added letters (J Q X Z K V W Y) pay bonuses. Streaks pay more — at x4 they add +1s a word.', STAGE_W / 2, 428, 25, INK.cream, 'center', 400);
   text(ctx, 'Stuck? A hint sells the letter to add for 8 points, the whole word for 12 more. You have 90 seconds.', STAGE_W / 2, 468, 25, INK.cream, 'center', 400);
 
   button(ctx, BTN.start, 'START GROWING');

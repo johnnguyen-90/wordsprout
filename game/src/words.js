@@ -108,11 +108,16 @@ for (const length of Object.keys(WORDS_BY_LENGTH)) {
   }
 }
 
-/** The 3-letter seeds a new vine can start from: friendly words with room to grow. */
+/** The 3-letter seeds a new vine can start from: friendly words with room to grow.
+ * V3 adds a dozen more, each measured against the enlarged list at four
+ * growths deep or better (ore fans out to ten children; all, sin, tin and
+ * its are close behind), so a fresh vine runs longer before it dead-ends. */
 export const SEED_WORDS = [
   'ear', 'art', 'tea', 'pin', 'cat', 'ant', 'bee', 'pea', 'car',
   'bar', 'tar', 'pot', 'top', 'cap', 'tap', 'bat', 'hat', 'sat',
   'can', 'pan', 'tan', 'ran', 'ban', 'sad', 'lad', 'tag', 'sag',
+  'ore', 'sin', 'tin', 'lot', 'out', 'toe', 'ice', 'sea', 'ton',
+  'ham', 'paw', 'rut', 'see', 'gin',
 ];
 
 /**
@@ -125,6 +130,15 @@ export const SEED_WORDS = [
 export const DEEP_SEED_WORDS = [
   'case', 'cast', 'cats', 'pots', 'spot', 'teak',
   'pins', 'sing', 'sins', 'tons', 'puts', 'outs',
+  // V3: more measured deep seeds. Sore, rain, read, seas, ting, pint and
+  // teas each carry at least four children three growths deep, and seas
+  // and ting only exist because the V3 bridge words joined the list. The
+  // second row is the deep bench: pout, rice, rust, sand, seam, stem,
+  // team, tong and tore each run a full three growths on their longest
+  // random line, so a deep vine pays like a fresh one, only longer.
+  'sore', 'rain', 'read', 'seas', 'ting', 'pint', 'teas',
+  'pout', 'rice', 'rust', 'sand', 'seam', 'stem',
+  'team', 'tong', 'tore',
 ];
 
 /** True when `word` is in the garden list (any case). */
@@ -400,5 +414,39 @@ const V2_WORDS = [
   'bars heroes stories thoughts weeks women cities copies clothes driver orange',
 ];
 for (const chunk of V2_WORDS) {
+  for (const word of chunk.split(' ')) if (word !== '') WORD_SET.add(word);
+}
+
+// ---------------------------------------------------------------------------
+// V3 additions, pass 1: bridge words. A programmatic audit generated every
+// one-letter growth of every listed word and kept the strings that are both
+// a growth of a listed word AND have a listed word growing from them — the
+// missing middles of chains that used to stop a word early (ace grew old
+// with nowhere to go; now ace -> ache -> cache, her -> heir -> their,
+// hot -> hoot -> shoot, sit -> sift -> shift/swift). Each word below was
+// then checked by hand to be ordinary English: mostly everyday plurals and
+// verb forms the garden simply lacked (arms, asks, beds, bits, cops...).
+// ---------------------------------------------------------------------------
+const V3_WORDS = [
+  'aces acts ages aids airs ally ants apes arms arts asks bans beds beet',
+  'bins bits bows cabs cons cops cubs dams damn dent dies dims dips eels',
+  'fats fees firs gals hams hens hops hugs ills ions lads lest naps ours',
+  'pals pied pods prim rags raft rams reds rids rims rips robs rods rout',
+  'sacs sags sate seas sews sift sine sips skis sods sows spas sues thee',
+  'tins ting tram ache acre aide airy aloe gent gran heir hoot meta paws',
+  'plat prow whee ways wags clothe',
+  // Second pass: words that only became bridges once pass 1 landed
+  // (sifts from sift, on the way to shifts and swifts).
+  'sifts',
+  // Third pass: plain plurals the garden missed, each growing out of a
+  // word a vine can actually reach that used to dead-end there — paint
+  // stopped dead, now paints; brain, device, career, planet likewise.
+  // (princess rides along honestly: it is princes plus one letter, and
+  // players try it every time.)
+  'paints brains drains coasts forces devices estates malls falls beans',
+  'blanks ranks plains planets oranges breasts pleases careers',
+  'wants carpets flours breads princess',
+];
+for (const chunk of V3_WORDS) {
   for (const word of chunk.split(' ')) if (word !== '') WORD_SET.add(word);
 }

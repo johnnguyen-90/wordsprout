@@ -6,9 +6,9 @@ export const STAGE_W = 1280;
 export const STAGE_H = 720;
 
 export const ROUND_SECONDS = 90;   // a round starts with this much time
-export const TIME_PER_WORD = 2;    // seconds added for each accepted word
+export const TIME_PER_WORD = 2.25; // seconds added for each accepted word (v3: a slightly more generous garden — a steady grower now just about holds the clock, so a round is lost to dead ends and misses, not to arithmetic)
 export const TIME_CAP = 99;        // the clock never holds more than this
-export const WRONG_TIME_COST = 2;  // seconds lost for a rejected word
+export const WRONG_TIME_COST = 1;  // seconds lost for a rejected word (v3: a miss already costs the streak; one second is sting enough)
 export const LETTER_HINT_COST = 8;  // points for a hint naming only the letter to add
 export const WORD_HINT_COST = 12;   // extra points to upgrade it to the whole word
 export const HINT_SECONDS = 3;      // how long a full-word hint stays on screen
@@ -22,7 +22,7 @@ export const LETTER_BONUS = {
 };
 export const STREAK_BONUS_AT = 3;  // streak length that starts paying
 export const STREAK_BONUS = 5;     // extra points per streak step past it
-export const STREAK_SURGE_AT = 5;  // at this streak a grown word also buys time
+export const STREAK_SURGE_AT = 4;  // at this streak a grown word also buys time (v3: the surge kicks in a beat earlier, so a warming run feels it sooner)
 export const STREAK_SURGE_SECONDS = 1; // the extra seconds a surging streak pays
 
 export const DEEP_SEED_AT = 10;    // words grown before longer seeds can sprout
